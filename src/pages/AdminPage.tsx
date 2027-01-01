@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Activity, ArrowLeft, ExternalLink, LayoutDashboard, LogOut, Package, Plus, RefreshCw, Search, ShieldCheck, Tag, Trash2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -50,7 +51,7 @@ export default function AdminPage(){
   </main>
  </div>;
 }
-const center:React.CSSProperties={minHeight:"100vh",display:"grid",placeContent:"center",justifyItems:"center",gap:10,background:"#0b0b0d",color:"#eee",fontFamily:"Manrope,sans-serif",textAlign:"center",padding:25};
+const center:CSSProperties={minHeight:"100vh",display:"grid",placeContent:"center",justifyItems:"center",gap:10,background:"#0b0b0d",color:"#eee",fontFamily:"Manrope,sans-serif",textAlign:"center",padding:25};
 const navItem:React.CSSProperties={display:"flex",alignItems:"center",gap:10,padding:"12px 10px",fontSize:11,color:"#aaa"};
 const panel:React.CSSProperties={background:"#151517",border:"1px solid #303034",padding:20,marginTop:22};
 const stat:React.CSSProperties={flex:"1 1 150px",background:"#151517",border:"1px solid #303034",padding:17,display:"grid",gap:10};
