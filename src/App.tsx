@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { supabase, isSupabaseConfigured } from "./lib/supabase";
 import {
   Search, Heart, Menu, X, ArrowRight, ArrowUpRight, ChevronRight, ChevronLeft,
   Zap, TicketPercent, ShieldCheck, Sparkles, SlidersHorizontal, Star, Copy,
@@ -9,19 +10,19 @@ import {
 } from "lucide-react";
 
 type Product = {
-  id: number; name: string; category: string; store: string; price: number;
-  oldPrice: number; image: string; badge: string; featured?: boolean; demo: true;
+  id: string; name: string; category: string; store: string; price: number;
+  oldPrice: number; image: string; badge: string; featured?: boolean; demo: boolean; affiliateUrl?: string; marketplaceId?: string;
 };
 
 const demoProducts: Product[] = [
-  { id: 1, name: "Fone Bluetooth com cancelamento de ruído", category: "Eletrônicos", store: "Mercado Livre", price: 189.9, oldPrice: 279.9, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=85", badge: "Destaque", featured: true, demo: true },
-  { id: 2, name: "Smartwatch com monitoramento inteligente", category: "Celulares e acessórios", store: "Shopee", price: 129.9, oldPrice: 199.9, image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85", badge: "Oferta do dia", demo: true },
-  { id: 3, name: "Luminária minimalista para ambientes", category: "Casa e cozinha", store: "Amazon", price: 94.5, oldPrice: 149.9, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=85", badge: "Desconto especial", demo: true },
-  { id: 4, name: "Tênis casual para o dia a dia", category: "Moda", store: "AliExpress", price: 159.9, oldPrice: 219.9, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85", badge: "Destaque", demo: true },
-  { id: 5, name: "Teclado mecânico compacto RGB", category: "Informática", store: "Mercado Livre", price: 219.9, oldPrice: 329.9, image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=700&q=85", badge: "Oferta relâmpago", demo: true },
-  { id: 6, name: "Garrafa térmica em aço inox", category: "Casa e cozinha", store: "Amazon", price: 59.9, oldPrice: 89.9, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=85", badge: "Mais recente", demo: true },
-  { id: 7, name: "Controle sem fio para jogos", category: "Games", store: "Shopee", price: 139.9, oldPrice: 189.9, image: "https://images.unsplash.com/photo-1592840496694-26d035b52b48?auto=format&fit=crop&w=700&q=85", badge: "Destaque", demo: true },
-  { id: 8, name: "Mochila urbana resistente", category: "Moda", store: "AliExpress", price: 109.9, oldPrice: 159.9, image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=85", badge: "Preço especial", demo: true }
+  { id: "1", name: "Fone Bluetooth com cancelamento de ruído", category: "Eletrônicos", store: "Mercado Livre", price: 189.9, oldPrice: 279.9, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=85", badge: "Destaque", featured: true, demo: true },
+  { id: "2", name: "Smartwatch com monitoramento inteligente", category: "Celulares e acessórios", store: "Shopee", price: 129.9, oldPrice: 199.9, image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85", badge: "Oferta do dia", demo: true },
+  { id: "3", name: "Luminária minimalista para ambientes", category: "Casa e cozinha", store: "Amazon", price: 94.5, oldPrice: 149.9, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=85", badge: "Desconto especial", demo: true },
+  { id: "4", name: "Tênis casual para o dia a dia", category: "Moda", store: "AliExpress", price: 159.9, oldPrice: 219.9, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85", badge: "Destaque", demo: true },
+  { id: "5", name: "Teclado mecânico compacto RGB", category: "Informática", store: "Mercado Livre", price: 219.9, oldPrice: 329.9, image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=700&q=85", badge: "Oferta relâmpago", demo: true },
+  { id: "6", name: "Garrafa térmica em aço inox", category: "Casa e cozinha", store: "Amazon", price: 59.9, oldPrice: 89.9, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=85", badge: "Mais recente", demo: true },
+  { id: "7", name: "Controle sem fio para jogos", category: "Games", store: "Shopee", price: 139.9, oldPrice: 189.9, image: "https://images.unsplash.com/photo-1592840496694-26d035b52b48?auto=format&fit=crop&w=700&q=85", badge: "Destaque", demo: true },
+  { id: "8", name: "Mochila urbana resistente", category: "Moda", store: "AliExpress", price: 109.9, oldPrice: 159.9, image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=85", badge: "Preço especial", demo: true }
 ];
 
 const categories = [
@@ -42,26 +43,29 @@ const discount = (old: number, now: number) => Math.max(0, Math.round((1 - now /
 function App() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todas");
-  const [favorites, setFavorites] = useState<number[]>(() => JSON.parse(localStorage.getItem("omp-favorites") || "[]"));
+  const [favorites, setFavorites] = useState<string[]>(() => JSON.parse(localStorage.getItem("omp-favorites") || "[]"));
+  const [products, setProducts] = useState<Product[]>(demoProducts);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showCoupons, setShowCoupons] = useState(false);
   const [copied, setCopied] = useState("");
   const [activeTab, setActiveTab] = useState("Destaques");
   const [toast, setToast] = useState("");
 
-  const filtered = useMemo(() => demoProducts.filter(p =>
+  useEffect(() => {\n    if (!supabase) return;\n    let active = true;\n    void supabase.from("products").select("id,name,short_description,category_id,marketplace_id,current_price,previous_price,image_url,badge,is_featured,affiliate_url,categories(name),marketplaces(id,name)").eq("status","published").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).then(({data,error}) => {\n      if (!active) return;\n      if (error) { setProducts([]); setToast("Não foi possível carregar as ofertas do banco de dados."); return; }\n      const rows = (data ?? []).map((row:any):Product => ({ id:row.id, name:row.name, category:row.categories?.name ?? "Outros", store:row.marketplaces?.name ?? "Marketplace", price:Number(row.current_price ?? 0), oldPrice:Number(row.previous_price ?? row.current_price ?? 0), image:row.image_url ?? "", badge:row.badge ?? "Oferta", featured:Boolean(row.is_featured), demo:false, affiliateUrl:row.affiliate_url, marketplaceId:row.marketplace_id }));\n      setProducts(rows);\n    });\n    return () => { active = false; };\n  }, []);
+
+  const filtered = useMemo(() => products.filter(p =>
     (category === "Todas" || p.category.toLowerCase() === category.toLowerCase()) &&
     (p.name + " " + p.category + " " + p.store).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
       .includes(query.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())
-  ), [query, category]);
+  ), [query, category, products]);
 
-  const toggleFavorite = (id: number) => {
+  const toggleFavorite = (id: string) => {
     const next = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
     setFavorites(next); localStorage.setItem("omp-favorites", JSON.stringify(next));
     setToast(next.includes(id) ? "Produto salvo nos favoritos" : "Produto removido dos favoritos");
     window.setTimeout(() => setToast(""), 2200);
   };
-  const copyCoupon = async (code: string) => {
+  const openOffer = async (product: Product) => {\n    if (!product.affiliateUrl) { setToast("Este item é demonstrativo e ainda não possui link de afiliado."); return; }\n    const destination = product.affiliateUrl;\n    if (supabase && !product.demo) {\n      const record = supabase.from("affiliate_clicks").insert({ product_id: product.id, marketplace_id: product.marketplaceId ?? null, source: "homepage", source_path: window.location.pathname });\n      await Promise.race([record, new Promise(resolve => window.setTimeout(resolve, 500))]);\n    }\n    window.open(destination, "_blank", "noopener,noreferrer");\n  };\n  const copyCoupon = async (code: string) => {
     try { await navigator.clipboard.writeText(code); setCopied(code); setToast("Cupom copiado!"); }
     catch { setToast("Não foi possível copiar automaticamente."); }
     window.setTimeout(() => { setCopied(""); setToast(""); }, 2200);
@@ -140,7 +144,7 @@ function App() {
         <div className="product-grid">
           {(activeTab === "Favoritos" ? filtered.filter(p => favorites.includes(p.id)) : activeTab === "Recentes" ? [...filtered].reverse() : filtered).map((p, i) => <motion.article className="product-card" key={p.id} initial={{opacity:0,y:15}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.045,duration:.35}}>
             <div className="product-image"><img src={p.image} alt={p.name} loading="lazy" onError={e => { (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80"; }}/><span className="product-badge">{p.badge}</span><button className={favorites.includes(p.id) ? "favorite-button is-favorite" : "favorite-button"} aria-label="Salvar nos favoritos" onClick={() => toggleFavorite(p.id)}><Heart size={17} fill={favorites.includes(p.id) ? "currentColor" : "none"}/></button><span className="discount-pill">{discount(p.oldPrice,p.price)}% OFF</span></div>
-            <div className="product-info"><div className="product-meta"><span>{p.category}</span><span className="store-dot"/> <span>{p.store}</span></div><h3>{p.name}</h3><div className="price-line"><del>{money(p.oldPrice)}</del><span className="price">{money(p.price)}</span></div><button className="buy-button" onClick={() => setToast("Produto demonstrativo: configure um link de afiliado real no painel antes de publicar.")}>Ver oferta <ArrowUpRight size={16}/></button><div className="demo-label">DADO DEMONSTRATIVO</div></div>
+            <div className="product-info"><div className="product-meta"><span>{p.category}</span><span className="store-dot"/> <span>{p.store}</span></div><h3>{p.name}</h3><div className="price-line"><del>{money(p.oldPrice)}</del><span className="price">{money(p.price)}</span></div><button className="buy-button" onClick={() => void openOffer(p)}>Ver oferta <ArrowUpRight size={16}/></button><div className="demo-label">{p.demo ? "DADO DEMONSTRATIVO" : "OFERTA PUBLICADA"}</div></div>
           </motion.article>)}
         </div>
         {filtered.length === 0 && <div className="empty-state"><Search size={26}/><b>Nenhum produto encontrado</b><span>Tente outro termo ou escolha uma categoria diferente.</span></div>}
