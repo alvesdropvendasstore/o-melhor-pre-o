@@ -1,24 +1,58 @@
 # O Melhor Preço
 
-Oi
+Projeto de plataforma brasileira de descoberta de ofertas e links de afiliados. Interface em pt-BR, identidade premium em carvão e dourado.
 
-This project was built with [Lovable](https://lovable.dev).
+## Estado atual
 
-## Build with Lovable
+A primeira entrega implementa a fundação visual da homepage responsiva: navegação, hero, categorias, busca local no catálogo demonstrativo, favoritos no navegador, cards de produtos, cupons demonstrativos, marketplaces, newsletter informativa e rodapé com aviso de afiliados.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ce8d5c1e-664a-479d-805e-dcf546fa8ca0).
+**Importante:** catálogo e cupons são ilustrativos. Não representam preços, descontos, cupons válidos ou links de afiliado reais. Login, painel administrativo, banco de dados, analytics e importações ainda não estão implementados. A interface não registra cliques de produção.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Requisitos
 
-## Development
+- Node.js 20+
+- npm
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Desenvolvimento local
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
+npm install
+cp .env.example .env.local
 npm run dev
 ```
+
+O projeto roda sem Supabase nesta fase. As variáveis serão usadas quando o backend for ativado.
+
+## Scripts
+
+- `npm run dev` — servidor Vite
+- `npm run build` — verificação TypeScript e build de produção
+- `npm run preview` — prévia do build
+- `npm run typecheck` — verificação TypeScript
+
+## Stack
+
+React, TypeScript, Vite, Lucide, Framer Motion, React Router, Recharts e Supabase JS preparado para integração.
+
+## Próximas etapas
+
+1. Criar projeto Supabase e configurar URL/chave pública em `.env.local`.
+2. Criar migrations e políticas RLS para produtos, categorias, marketplaces, cupons, banners, perfis, papéis, favoritos e cliques.
+3. Implementar autorização administrativa validada no banco.
+4. Substituir catálogo demonstrativo por consultas reais e CRUD administrativo.
+5. Criar redirecionamento seguro com registro de cliques.
+6. Implementar autenticação por e-mail e Google após configurar o provedor.
+7. Implementar importação por URL/CSV somente com fontes e APIs autorizadas.
+8. Adicionar testes, SEO dinâmico, sitemap e deploy.
+
+## Lovable e GitHub
+
+O README inicial apontava para um projeto Lovable associado ao repositório. A sincronização depende das configurações dessa integração; confira o editor Lovable após cada commit.
+
+## Segurança
+
+Nunca inclua segredos, tokens privados ou chaves service-role no frontend. Dados demonstrativos devem ser substituídos antes do lançamento. Links de afiliados, preços e validade de cupons precisam ser revisados antes da publicação.
+
+## Imagens
+
+As imagens remotas de demonstração são referências visuais externas do Unsplash. Verifique direitos, estabilidade e disponibilidade, substituindo-as por imagens autorizadas antes da produção.
