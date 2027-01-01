@@ -51,7 +51,17 @@ function App() {
   const [activeTab, setActiveTab] = useState("Destaques");
   const [toast, setToast] = useState("");
 
-  useEffect(() => {\n    if (!supabase) return;\n    let active = true;\n    void supabase.from("products").select("id,name,short_description,category_id,marketplace_id,current_price,previous_price,image_url,badge,is_featured,affiliate_url,categories(name),marketplaces(id,name)").eq("status","published").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).then(({data,error}) => {\n      if (!active) return;\n      if (error) { setProducts([]); setToast("Não foi possível carregar as ofertas do banco de dados."); return; }\n      const rows = (data ?? []).map((row:any):Product => ({ id:row.id, name:row.name, category:row.categories?.name ?? "Outros", store:row.marketplaces?.name ?? "Marketplace", price:Number(row.current_price ?? 0), oldPrice:Number(row.previous_price ?? row.current_price ?? 0), image:row.image_url ?? "", badge:row.badge ?? "Oferta", featured:Boolean(row.is_featured), demo:false, affiliateUrl:row.affiliate_url, marketplaceId:row.marketplace_id }));\n      setProducts(rows);\n    });\n    return () => { active = false; };\n  }, []);
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    void supabase.from("products").select("id,name,short_description,category_id,marketplace_id,current_price,previous_price,image_url,badge,is_featured,affiliate_url,categories(name),marketplaces(id,name)").eq("status","published").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).then(({data,error}) => {
+      if (!active) return;
+      if (error) { setProducts([]); setToast("Não foi possível carregar as ofertas do banco de dados."); return; }
+      const rows = (data ?? []).map((row:any):Product => ({ id:row.id, name:row.name, category:row.categories?.name ?? "Outros", store:row.marketplaces?.name ?? "Marketplace", price:Number(row.current_price ?? 0), oldPrice:Number(row.previous_price ?? row.current_price ?? 0), image:row.image_url ?? "", badge:row.badge ?? "Oferta", featured:Boolean(row.is_featured), demo:false, affiliateUrl:row.affiliate_url, marketplaceId:row.marketplace_id }));
+      setProducts(rows);
+    });
+    return () => { active = false; };
+  }, []);
 
   const filtered = useMemo(() => products.filter(p =>
     (category === "Todas" || p.category.toLowerCase() === category.toLowerCase()) &&
@@ -65,7 +75,16 @@ function App() {
     setToast(next.includes(id) ? "Produto salvo nos favoritos" : "Produto removido dos favoritos");
     window.setTimeout(() => setToast(""), 2200);
   };
-  const openOffer = async (product: Product) => {\n    if (!product.affiliateUrl) { setToast("Este item é demonstrativo e ainda não possui link de afiliado."); return; }\n    const destination = product.affiliateUrl;\n    if (supabase && !product.demo) {\n      const record = supabase.from("affiliate_clicks").insert({ product_id: product.id, marketplace_id: product.marketplaceId ?? null, source: "homepage", source_path: window.location.pathname });\n      await Promise.race([record, new Promise(resolve => window.setTimeout(resolve, 500))]);\n    }\n    window.open(destination, "_blank", "noopener,noreferrer");\n  };\n  const copyCoupon = async (code: string) => {
+  const openOffer = async (product: Product) => {
+    if (!product.affiliateUrl) { setToast("Este item é demonstrativo e ainda não possui link de afiliado."); return; }
+    const destination = product.affiliateUrl;
+    if (supabase && !product.demo) {
+      const record = supabase.from("affiliate_clicks").insert({ product_id: product.id, marketplace_id: product.marketplaceId ?? null, source: "homepage", source_path: window.location.pathname });
+      await Promise.race([record, new Promise(resolve => window.setTimeout(resolve, 500))]);
+    }
+    window.open(destination, "_blank", "noopener,noreferrer");
+  };
+  const copyCoupon = async (code: string) => {
     try { await navigator.clipboard.writeText(code); setCopied(code); setToast("Cupom copiado!"); }
     catch { setToast("Não foi possível copiar automaticamente."); }
     window.setTimeout(() => { setCopied(""); setToast(""); }, 2200);
