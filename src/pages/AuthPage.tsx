@@ -1,4 +1,5 @@
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
@@ -49,8 +50,9 @@ export default function AuthPage() {
         {mode!=="reset" && <label style={label}>Senha<div style={field}><LockKeyhole size={16}/><input required minLength={6} type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres" style={fieldInput}/><button type="button" onClick={()=>setShowPassword(!showPassword)} style={{background:"none",border:0,color:"#999",display:"grid",placeItems:"center"}}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></label>}
         {error && <p role="alert" style={notice("#3b2020","#f5a0a0")}>{error}</p>}
         {message && <p role="status" style={notice("#202b20","#a9d6a5")}>{message}</p>}
-        <button disabled={busy} style={{height:48,background:"linear-gradient(110deg,#e0bd50,#bd962e)",border:"1px solid #e4c45e",color:"#17130a",fontWeight:800,marginTop:5,opacity:busy?.7:1}}>{busy?"Aguarde...":mode==="signup"?"Criar conta":mode==="reset"?"Enviar instruções":"Entrar"}</button>
+        <button disabled={busy} style={{height:48,background:"linear-gradient(110deg,#e0bd50,#bd962e)",border:"1px solid #e4c45e",color:"#17130a",fontWeight:800,marginTop:5,opacity:busy ? 0.7 : 1}}>{busy?"Aguarde...":mode==="signup"?"Criar conta":mode==="reset"?"Enviar instruções":"Entrar"}</button>
       </form>
+      {mode==="login" && <button type="button" onClick={async()=>{ if(!supabase){setError("Configure o Supabase antes de ativar o Google.");return;} const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin}}); if(error)setError(error.message); }} style={{height:44,background:"#202024",border:"1px solid #3a3a3e",color:"#eee",fontSize:11,fontWeight:700,marginTop:12}}>Continuar com Google</button>}
       {mode==="login" && <button onClick={()=>setMode("reset")} style={linkStyle}>Esqueci minha senha</button>}
       <div style={{borderTop:"1px solid #303034",marginTop:25,paddingTop:20,textAlign:"center",fontFamily:"DM Sans",fontSize:12,color:"#999"}}>
         {mode==="login"?"Ainda não tem conta?": "Já tem uma conta?"} <button onClick={()=>{setMode(mode==="login"?"signup":"login");setError("");setMessage("");}} style={{...linkStyle,margin:0}}>{mode==="login"?"Criar conta":"Fazer login"}</button>
@@ -60,7 +62,7 @@ export default function AuthPage() {
     </section>
   </main>;
 }
-const label:React.CSSProperties={display:"grid",gap:7,fontSize:11,color:"#bbb"};
+const label:CSSProperties={display:"grid",gap:7,fontSize:11,color:"#bbb"};
 const input:React.CSSProperties={height:43,padding:"0 12px",background:"#101012",border:"1px solid #38383c",color:"#fff",outline:"none"};
 const field:React.CSSProperties={height:45,display:"flex",alignItems:"center",gap:10,padding:"0 12px",background:"#101012",border:"1px solid #38383c",color:"#a1a1aa"};
 const fieldInput:React.CSSProperties={flex:1,minWidth:0,background:"transparent",border:0,outline:0,color:"#fff",fontSize:12};
