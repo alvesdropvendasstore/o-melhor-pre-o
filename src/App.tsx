@@ -84,7 +84,7 @@ function App() {
         </nav>
         <div className="header-actions">
           <button className="icon-button account-button" aria-label="Minha conta"><Heart size={18}/></button>
-          <button className="login-button" onClick={() => setToast("Autenticação será ativada após configurar o Supabase.")}>Entrar <ArrowUpRight size={15}/></button>
+          <button className="login-button" onClick={() => { window.location.href = "/entrar"; }}>Entrar <ArrowUpRight size={15}/></button>
           <button className="mobile-menu" aria-label="Abrir menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
         </div>
       </div>
