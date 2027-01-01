@@ -14,9 +14,9 @@ type Product = {
 };
 
 const demoProducts: Product[] = [
-  { id: 1, name: "Fone Bluetooth com cancelamento de ruído", category: "Eletrônicos", store: "Mercado Livre", price: 189.9, oldPrice: 279.9, image: "https://images.unsplash.com/photo-150575efore?auto=format&fit=crop&w=700&q=85", badge: "Destaque", featured: true, demo: true },
+  { id: 1, name: "Fone Bluetooth com cancelamento de ruído", category: "Eletrônicos", store: "Mercado Livre", price: 189.9, oldPrice: 279.9, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=85", badge: "Destaque", featured: true, demo: true },
   { id: 2, name: "Smartwatch com monitoramento inteligente", category: "Celulares e acessórios", store: "Shopee", price: 129.9, oldPrice: 199.9, image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85", badge: "Oferta do dia", demo: true },
-  { id: 3, name: "Luminária minimalista para ambientes", category: "Casa e cozinha", store: "Amazon", price: 94.5, oldPrice: 149.9, image: "https://images.unsplash.com/photo-150 um?auto=format&fit=crop&w=700&q=85", badge: "Desconto especial", demo: true },
+  { id: 3, name: "Luminária minimalista para ambientes", category: "Casa e cozinha", store: "Amazon", price: 94.5, oldPrice: 149.9, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=85", badge: "Desconto especial", demo: true },
   { id: 4, name: "Tênis casual para o dia a dia", category: "Moda", store: "AliExpress", price: 159.9, oldPrice: 219.9, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85", badge: "Destaque", demo: true },
   { id: 5, name: "Teclado mecânico compacto RGB", category: "Informática", store: "Mercado Livre", price: 219.9, oldPrice: 329.9, image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=700&q=85", badge: "Oferta relâmpago", demo: true },
   { id: 6, name: "Garrafa térmica em aço inox", category: "Casa e cozinha", store: "Amazon", price: 59.9, oldPrice: 89.9, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=85", badge: "Mais recente", demo: true },
